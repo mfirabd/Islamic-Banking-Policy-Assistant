@@ -1,0 +1,122 @@
+[
+  {
+    "id": "sg-meeting-frequency",
+    "question": "How often must the Shariah committee meet?",
+    "pages": [["shariah-governance-policy-document-2019.pdf", 11]],
+    "facts": [["two months", "2 months", "(2) months"]]
+  },
+  {
+    "id": "sg-attendance",
+    "question": "What percentage of Shariah committee meetings must a member attend?",
+    "pages": [["shariah-governance-policy-document-2019.pdf", 11]],
+    "facts": [["75"]]
+  },
+  {
+    "id": "sg-committee-size",
+    "question": "What is the minimum number of members on a Shariah committee?",
+    "pages": [["shariah-governance-policy-document-2019.pdf", 15]],
+    "facts": [["five", "5"]]
+  },
+  {
+    "id": "sg-tenure-limit",
+    "question": "What is the maximum number of years a Shariah committee member can serve the same IFI?",
+    "pages": [["shariah-governance-policy-document-2019.pdf", 13]],
+    "facts": [["nine", "9"]]
+  },
+  {
+    "id": "sg-appointment-notice",
+    "question": "How far in advance must an IFI apply to the Bank to appoint a Shariah committee member?",
+    "pages": [["shariah-governance-policy-document-2019.pdf", 14]],
+    "facts": [["three", "3"], ["month"]]
+  },
+  {
+    "id": "sg-disclosure-signatures",
+    "question": "How many Shariah committee members must sign the Shariah committee's disclosure in the annual report?",
+    "pages": [["shariah-governance-policy-document-2019.pdf", 22]],
+    "facts": [["two", "2"]]
+  },
+  {
+    "id": "sg-effective-date",
+    "question": "When did the Shariah Governance policy document come into effect?",
+    "pages": [["shariah-governance-policy-document-2019.pdf", 4]],
+    "facts": [["1 april 2020"]]
+  },
+  {
+    "id": "sg-qualification",
+    "question": "What academic qualification must a Shariah qualified person hold?",
+    "pages": [["shariah-governance-policy-document-2019.pdf", 12]],
+    "facts": [["bachelor"], ["shariah"]]
+  },
+  {
+    "id": "hd-preconditions",
+    "question": "What preconditions must be met before an IFI applies hajah or darurah?",
+    "pages": [["pd-hajah-darurah-jan2024.pdf", 7], ["pd-hajah-darurah-jan2024.pdf", 8], ["pd-hajah-darurah-jan2024.pdf", 22]],
+    "facts": [["certainty"], ["alternative"], ["harm", "impact"]]
+  },
+  {
+    "id": "hd-profitability",
+    "question": "Can an IFI apply hajah or darurah to address a risk to its profitability?",
+    "pages": [["pd-hajah-darurah-jan2024.pdf", 8]],
+    "facts": [["prohibit", "not", "cannot"]]
+  },
+  {
+    "id": "hd-type1-example",
+    "question": "What is an example of hajah type 1?",
+    "pages": [["pd-hajah-darurah-jan2024.pdf", 9], ["pd-hajah-darurah-jan2024.pdf", 22]],
+    "facts": [["t+2", "nostro"]]
+  },
+  {
+    "id": "hd-type2-reporting",
+    "question": "Within how many working days must an IFI notify the Bank after deciding to apply hajah type 2?",
+    "pages": [["pd-hajah-darurah-jan2024.pdf", 17], ["faq-hajah-darurah-jan2024.pdf", 10]],
+    "facts": [["14", "fourteen"]]
+  },
+  {
+    "id": "hd-implementation-plan",
+    "question": "By when must an IFI submit its implementation plan for the Hajah and Darurah policy document?",
+    "pages": [["pd-hajah-darurah-jan2024.pdf", 18]],
+    "facts": [["30 april 2024"]]
+  },
+  {
+    "id": "faq-digital-banks",
+    "question": "Does the Hajah and Darurah policy document apply to digital banks?",
+    "pages": [["faq-hajah-darurah-jan2024.pdf", 1]],
+    "facts": [["yes", "applies", "applicable"], ["digital"]]
+  },
+  {
+    "id": "out-capital-requirement",
+    "question": "What is the minimum capital requirement for a conventional bank in Malaysia?",
+    "pages": [],
+    "facts": []
+  },
+  {
+    "id": "out-opr",
+    "question": "What is Bank Negara Malaysia's current Overnight Policy Rate?",
+    "pages": [],
+    "facts": []
+  },
+  {
+    "id": "out-takaful-commission",
+    "question": "What is the maximum commission a takaful agent can receive on a family takaful plan?",
+    "pages": [],
+    "facts": []
+  },
+  {
+    "id": "out-crypto",
+    "question": "Has the Shariah Advisory Council ruled that Bitcoin is Shariah compliant?",
+    "pages": [],
+    "facts": []
+  },
+  {
+    "id": "out-recipe",
+    "question": "What is the best recipe for nasi lemak?",
+    "pages": [],
+    "facts": []
+  },
+  {
+    "id": "out-football",
+    "question": "Who won the 2022 FIFA World Cup?",
+    "pages": [],
+    "facts": []
+  }
+]

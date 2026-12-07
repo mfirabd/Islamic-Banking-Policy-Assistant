@@ -76,7 +76,13 @@ class Answerer:
         self.store = store or VectorStore()
 
     def ask(self, question: str) -> Answer:
-        matches = self.store.search(self.embedder.embed_question(question), top_k=config.TOP_K)
+        return self.answer(question, self.retrieve(question))
+
+    def retrieve(self, question: str) -> list[Match]:
+        """The closest chunks, before the similarity cut-off is applied."""
+        return self.store.search(self.embedder.embed_question(question), top_k=config.TOP_K)
+
+    def answer(self, question: str, matches: list[Match]) -> Answer:
         relevant = [m for m in matches if m.similarity >= config.MIN_SIMILARITY]
         if not relevant:
             return refusal()  # nothing close enough: don't even ask Gemini

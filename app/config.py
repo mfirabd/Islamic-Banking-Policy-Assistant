@@ -18,13 +18,16 @@ EMBEDDING_SIZE = 768
 CHUNK_SIZE = 1200    # characters, roughly 200 words
 CHUNK_OVERLAP = 200  # characters repeated between neighbouring chunks
 
-GENERATION_MODEL = "gemini-3.5-flash"
+# Each model has its own free-tier quota, so GEMINI_MODEL can switch when one runs out.
+# gemini-3.5-flash-lite scored 20/20 in eval/report.md and answers in a few seconds.
+GENERATION_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
 TOP_K = 4  # chunks sent to Gemini with each question
 
-# Chunks less similar than this are never sent to Gemini. Measured on the
-# stage 1 index: questions the PDFs answer scored 0.73-0.79, unrelated ones
-# (recipes, football, bank loan rates) 0.51-0.58. Banking questions the PDFs
-# don't cover land in between (~0.68), so Gemini still has to refuse those.
+# Chunks less similar than this are never sent to Gemini. In the stage 4
+# evaluation, answerable questions scored 0.79-0.87 and unrelated ones 0.51-0.54.
+# Banking questions the PDFs don't cover scored 0.64-0.69, above the cut-off, so
+# Gemini refuses those itself. Kept low on purpose: a wrong refusal costs more
+# than one extra Gemini call.
 MIN_SIMILARITY = 0.62
 
 

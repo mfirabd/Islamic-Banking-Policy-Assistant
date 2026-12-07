@@ -2,14 +2,14 @@
 
 A retrieval-augmented generation (RAG) project that answers questions about public Bank Negara Malaysia (BNM) policy documents and cites the source page.
 
-**Status: stage 3 of 5.** It answers questions in a web page or from the terminal, cites file and page, and refuses when the documents don't cover the question.
+**Status: stage 4 of 5.** It answers questions in a web page or from the terminal, cites file and page, and refuses when the documents don't cover the question. On a 20-question evaluation it scored 20/20 (see [eval/report.md](eval/report.md)).
 
 | Stage | Goal | Status |
 |---|---|---|
 | 1 | Load PDFs and search them by meaning | Done |
 | 2 | Answer with Gemini, cite pages, refuse when the documents don't cover it | Done |
-| 3 | FastAPI endpoint and simple web page | Current |
-| 4 | 20-question evaluation with measured accuracy | Planned |
+| 3 | FastAPI endpoint and simple web page | Done |
+| 4 | 20-question evaluation with measured accuracy | Current |
 | 5 | Docker and demo video | Planned |
 
 ## How it works
@@ -21,10 +21,10 @@ A retrieval-augmented generation (RAG) project that answers questions about publ
 Refusing happens in two layers:
 
 1. Chunks less similar than `MIN_SIMILARITY` (0.62) are dropped. If none are left, the
-   answer is a refusal and Gemini is not called. Questions the PDFs answer scored
-   0.73-0.79; unrelated questions scored 0.51-0.58.
+   answer is a refusal and Gemini is not called. In the evaluation, answerable questions
+   scored 0.79-0.87 and unrelated questions 0.51-0.54.
 2. Gemini must answer only from the numbered chunks and report when they don't cover the
-   question. Banking questions the PDFs don't cover score around 0.68, so this layer
+   question. Banking questions the PDFs don't cover scored 0.64-0.69, so this layer
    catches them. An answer that cites no chunk it was given is also refused.
 
 | File | Job |
@@ -38,6 +38,8 @@ Refusing happens in two layers:
 | `app/search.py` | Searches from the terminal |
 | `app/answer.py` | Writes a cited answer, or refuses |
 | `app/ask.py` | Asks questions from the terminal |
+| `app/evaluate.py` | Runs the evaluation and writes the report |
+| `eval/questions.json` | The 20 evaluation questions, expected pages and required facts |
 | `app/api.py` | FastAPI app: the web page and the `/ask` endpoint |
 | `app/static/index.html` | The web page |
 
@@ -102,11 +104,39 @@ the answer is `503`. `GET /health` returns `{"status": "ok"}`.
 
 The server reads the API key at startup and stops at once if it is missing.
 
+## Evaluation
+
+    python -m app.evaluate
+
+This asks the 20 questions in [eval/questions.json](eval/questions.json) and writes
+[eval/report.md](eval/report.md) and `eval/results.json`. There are 14 questions the
+documents answer and 6 they don't (four banking questions they don't cover, two unrelated).
+
+- An answerable question passes when it is not refused, cites at least one expected page,
+  and the answer contains every required fact (keyword match, case-insensitive).
+- An uncovered question passes when it is refused.
+
+Latest result with `gemini-3.5-flash-lite`:
+
+| Measure | Result |
+|---|---|
+| Overall accuracy | 20/20 (100%) |
+| Answerable questions answered correctly | 14/14 |
+| Answerable questions citing an expected page | 14/14 |
+| Answerable questions wrongly refused | 0/14 |
+| Uncovered questions correctly refused | 6/6 (2 by the cut-off, 4 by Gemini) |
+
+The free tier allows 20 answer requests per model per day, about one full run. If the
+quota runs out partway, progress is saved and the next run continues where it stopped.
+To use another model, set `GEMINI_MODEL` in `.env`.
+
 ## Known limits
 
 - Scanned PDFs are not supported because there is no OCR.
 - A paragraph that continues onto the next page is split between chunks.
 - Gemini sometimes leaves out the inline [n] markers even though it lists the sources.
-- The 0.62 cut-off was set from a handful of questions. Stage 4 will measure it properly.
+- 20 questions is a small test set, written by the same person who built the system. A perfect score shows the main paths work, not that every answer will be right.
+- Keyword checks can't judge reasoning. In one answer Gemini merged two of the four hajah/darurah preconditions into one clause and still passed.
+- The free tier allows 20 answers per model per day.
 - The API has no login or rate limit. Run it on your own machine only; every question uses your Gemini quota.
 - This is a learning project, not legal, regulatory or Shariah advice.

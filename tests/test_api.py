@@ -82,3 +82,11 @@ def test_page_and_health():
         assert "text/html" in page.headers["content-type"]
         assert "Islamic Banking Policy Assistant" in page.text
         assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_daily_quota_is_429():
+    error = errors.ClientError(429, {"error": {"message": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}})
+    with client_for(FakeAnswerer(error=error)) as client:
+        response = client.post("/ask", json={"question": "How often?"})
+    assert response.status_code == 429
+    assert "quota" in response.json()["detail"]

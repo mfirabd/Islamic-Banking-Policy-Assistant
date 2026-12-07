@@ -9,6 +9,7 @@ from google.genai import errors
 from pydantic import BaseModel, Field
 
 from app.answer import Answerer
+from app.gemini import is_daily_quota
 from app.store import IndexMissingError
 
 PAGE = Path(__file__).parent / "static" / "index.html"
@@ -59,7 +60,9 @@ def create_app(answerer: Answerer | None = None) -> FastAPI:
             result = app.state.answerer.ask(question)
         except IndexMissingError:
             raise HTTPException(503, "The document index has not been built yet.")
-        except errors.APIError:
+        except errors.APIError as error:
+            if is_daily_quota(error):
+                raise HTTPException(429, "Today's Gemini quota is used up. Please try again tomorrow.")
             raise HTTPException(503, "Gemini is not available right now. Please try again.")
         return AnswerOut(
             answer=result.text,
