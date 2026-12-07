@@ -3,6 +3,7 @@
 import sys
 
 from app.answer import Answerer
+from app.store import IndexMissingError
 
 
 def main() -> None:
@@ -10,7 +11,10 @@ def main() -> None:
     if not question:
         raise SystemExit('Usage: python -m app.ask "your question"')
 
-    answer = Answerer().ask(question)
+    try:
+        answer = Answerer().ask(question)
+    except IndexMissingError as error:
+        raise SystemExit(str(error))
     print(f"\n{answer.text}")
     if answer.citations:
         print("\nSources:")

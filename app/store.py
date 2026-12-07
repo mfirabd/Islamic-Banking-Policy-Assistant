@@ -11,6 +11,10 @@ from app import config
 from app.chunking import Chunk
 
 
+class IndexMissingError(RuntimeError):
+    """The index has not been built yet."""
+
+
 @dataclass
 class Match:
     text: str
@@ -47,7 +51,7 @@ class VectorStore:
         try:
             collection = self.client.get_collection(config.COLLECTION, embedding_function=None)
         except NotFoundError:
-            raise SystemExit("No index yet. Run: python -m app.ingest")
+            raise IndexMissingError("No index yet. Run: python -m app.ingest") from None
         result = collection.query(query_embeddings=[vector], n_results=top_k)
         return [
             Match(text=text, source=meta["source"], page=meta["page"], similarity=1 - distance)

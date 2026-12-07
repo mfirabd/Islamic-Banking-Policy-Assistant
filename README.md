@@ -2,13 +2,13 @@
 
 A retrieval-augmented generation (RAG) project that answers questions about public Bank Negara Malaysia (BNM) policy documents and cites the source page.
 
-**Status: stage 2 of 5.** It answers questions from the terminal, cites file and page, and refuses when the documents don't cover the question.
+**Status: stage 3 of 5.** It answers questions in a web page or from the terminal, cites file and page, and refuses when the documents don't cover the question.
 
 | Stage | Goal | Status |
 |---|---|---|
 | 1 | Load PDFs and search them by meaning | Done |
-| 2 | Answer with Gemini, cite pages, refuse when the documents don't cover it | Current |
-| 3 | FastAPI endpoint and simple web page | Planned |
+| 2 | Answer with Gemini, cite pages, refuse when the documents don't cover it | Done |
+| 3 | FastAPI endpoint and simple web page | Current |
 | 4 | 20-question evaluation with measured accuracy | Planned |
 | 5 | Docker and demo video | Planned |
 
@@ -38,6 +38,8 @@ Refusing happens in two layers:
 | `app/search.py` | Searches from the terminal |
 | `app/answer.py` | Writes a cited answer, or refuses |
 | `app/ask.py` | Asks questions from the terminal |
+| `app/api.py` | FastAPI app: the web page and the `/ask` endpoint |
+| `app/static/index.html` | The web page |
 
 ## Setup
 
@@ -82,10 +84,29 @@ Example answer:
 
 Run `python -m app.ingest` again after changing the PDFs or chunk settings.
 
+### Web page and API
+
+    uvicorn app.api:app --reload
+
+Open http://localhost:8000 for the page, or http://localhost:8000/docs for the API reference.
+
+    POST /ask   {"question": "How often must the Shariah committee meet?"}
+
+    200 {"answer": "At minimum, an IFI must hold ... (S 11.2) ...",
+         "refused": false,
+         "citations": [{"number": 1, "source": "shariah-governance-policy-document-2019.pdf", "page": 11}]}
+
+A refusal is a normal `200` with `"refused": true` and no citations. Questions must be 3 to
+500 characters (`422` otherwise). If the index is missing or Gemini is down after retries,
+the answer is `503`. `GET /health` returns `{"status": "ok"}`.
+
+The server reads the API key at startup and stops at once if it is missing.
+
 ## Known limits
 
 - Scanned PDFs are not supported because there is no OCR.
 - A paragraph that continues onto the next page is split between chunks.
 - Gemini sometimes leaves out the inline [n] markers even though it lists the sources.
 - The 0.62 cut-off was set from a handful of questions. Stage 4 will measure it properly.
+- The API has no login or rate limit. Run it on your own machine only; every question uses your Gemini quota.
 - This is a learning project, not legal, regulatory or Shariah advice.
