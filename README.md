@@ -122,6 +122,10 @@ Open http://localhost:8000. The PDFs are mounted read-only, and the index is kep
 Docker volume named `chroma`, so it survives restarts and rebuilds. Run the ingest command
 again after changing the PDFs. The port is bound to 127.0.0.1 because the API has no login.
 
+The image is about 870 MB and runs as a non-root user. Tested with Docker Desktop 4.101 on
+Windows: build, ingest, health check, answers and refusals, and the index surviving
+`docker compose down` and `up`.
+
 `requirements.txt` holds what the app needs to run, and the image installs only that.
 `requirements-dev.txt` adds pytest, httpx and Playwright for development.
 
@@ -170,6 +174,5 @@ To use another model, set `GEMINI_MODEL` in `.env`.
 - 20 questions is a small test set, written by the same person who built the system. A perfect score shows the main paths work, not that every answer will be right.
 - Keyword checks can't judge reasoning. In one answer Gemini merged two of the four hajah/darurah preconditions into one clause and still passed.
 - The free tier allows 20 answers per model per day. Some models also queue requests for minutes at busy times, so each Gemini call gives up after 60 seconds (`503` from the API).
-- The Docker image has not been built yet: Docker was not installed on the machine this was written on. Run the commands above to check it before relying on it.
 - The API has no login or rate limit. Run it on your own machine only; every question uses your Gemini quota.
 - This is a learning project, not legal, regulatory or Shariah advice.
