@@ -4,7 +4,7 @@ import time
 from typing import Callable, TypeVar
 
 from google import genai
-from google.genai import errors
+from google.genai import errors, types
 
 from app import config
 
@@ -13,7 +13,10 @@ MAX_ATTEMPTS = 5
 
 
 def make_client() -> genai.Client:
-    return genai.Client(api_key=config.get_api_key())
+    return genai.Client(
+        api_key=config.get_api_key(),
+        http_options=types.HttpOptions(timeout=config.GEMINI_TIMEOUT_SECONDS * 1000),
+    )
 
 
 def is_daily_quota(error: errors.APIError) -> bool:

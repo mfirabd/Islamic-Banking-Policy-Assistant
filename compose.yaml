@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    image: islamic-banking-policy-assistant
+    env_file: .env  # GEMINI_API_KEY, and optionally GEMINI_MODEL
+    ports:
+      - "127.0.0.1:8000:8000"  # this machine only: the API has no login
+    volumes:
+      - ./data/pdfs:/app/data/pdfs:ro
+      - chroma:/app/data/chroma
+    restart: unless-stopped
+
+volumes:
+  chroma:

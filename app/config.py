@@ -23,6 +23,9 @@ CHUNK_OVERLAP = 200  # characters repeated between neighbouring chunks
 GENERATION_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
 TOP_K = 4  # chunks sent to Gemini with each question
 
+# Some models sometimes queue requests for many minutes. Give up instead of hanging.
+GEMINI_TIMEOUT_SECONDS = 60
+
 # Chunks less similar than this are never sent to Gemini. In the stage 4
 # evaluation, answerable questions scored 0.79-0.87 and unrelated ones 0.51-0.54.
 # Banking questions the PDFs don't cover scored 0.64-0.69, above the cut-off, so

@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import httpx2  # the HTTP client the Gemini SDK uses
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from google.genai import errors
@@ -64,6 +65,8 @@ def create_app(answerer: Answerer | None = None) -> FastAPI:
             if is_daily_quota(error):
                 raise HTTPException(429, "Today's Gemini quota is used up. Please try again tomorrow.")
             raise HTTPException(503, "Gemini is not available right now. Please try again.")
+        except httpx2.TimeoutException:
+            raise HTTPException(503, "Gemini took too long to answer. Please try again.")
         return AnswerOut(
             answer=result.text,
             refused=result.refused,

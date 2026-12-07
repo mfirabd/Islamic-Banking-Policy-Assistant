@@ -2,15 +2,19 @@
 
 A retrieval-augmented generation (RAG) project that answers questions about public Bank Negara Malaysia (BNM) policy documents and cites the source page.
 
-**Status: stage 4 of 5.** It answers questions in a web page or from the terminal, cites file and page, and refuses when the documents don't cover the question. On a 20-question evaluation it scored 20/20 (see [eval/report.md](eval/report.md)).
+**Status: all 5 stages done.** It answers questions in a web page or from the terminal, cites file and page, and refuses when the documents don't cover the question. On a 20-question evaluation it scored 20/20 (see [eval/report.md](eval/report.md)).
+
+![The web page answering a question with a page citation](docs/screenshot.png)
+
+[Watch the 43-second demo](docs/demo.webm): a covered question, a partly covered one, and one it refuses.
 
 | Stage | Goal | Status |
 |---|---|---|
 | 1 | Load PDFs and search them by meaning | Done |
 | 2 | Answer with Gemini, cite pages, refuse when the documents don't cover it | Done |
 | 3 | FastAPI endpoint and simple web page | Done |
-| 4 | 20-question evaluation with measured accuracy | Current |
-| 5 | Docker and demo video | Planned |
+| 4 | 20-question evaluation with measured accuracy | Done |
+| 5 | Docker and demo video | Done |
 
 ## How it works
 
@@ -40,6 +44,8 @@ Refusing happens in two layers:
 | `app/ask.py` | Asks questions from the terminal |
 | `app/evaluate.py` | Runs the evaluation and writes the report |
 | `eval/questions.json` | The 20 evaluation questions, expected pages and required facts |
+| `scripts/record_demo.py` | Records the demo video |
+| `Dockerfile`, `compose.yaml` | Container setup |
 | `app/api.py` | FastAPI app: the web page and the `/ask` endpoint |
 | `app/static/index.html` | The web page |
 
@@ -51,14 +57,14 @@ macOS:
 
     python3 -m venv .venv
     source .venv/bin/activate
-    pip install -r requirements.txt
+    pip install -r requirements-dev.txt
     cp .env.example .env
 
 Windows (PowerShell):
 
     py -3.13 -m venv .venv
     .venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
+    pip install -r requirements-dev.txt
     copy .env.example .env
 
 Add your Gemini API key to `.env`, then download these PDFs into `data/pdfs/`:
@@ -104,6 +110,32 @@ the answer is `503`. `GET /health` returns `{"status": "ok"}`.
 
 The server reads the API key at startup and stops at once if it is missing.
 
+## Docker
+
+Put the PDFs in `data/pdfs/` and your key in `.env` first. Then:
+
+    docker compose build
+    docker compose run --rm app python -m app.ingest
+    docker compose up -d
+
+Open http://localhost:8000. The PDFs are mounted read-only, and the index is kept in a
+Docker volume named `chroma`, so it survives restarts and rebuilds. Run the ingest command
+again after changing the PDFs. The port is bound to 127.0.0.1 because the API has no login.
+
+`requirements.txt` holds what the app needs to run, and the image installs only that.
+`requirements-dev.txt` adds pytest, httpx and Playwright for development.
+
+## Demo video
+
+With the server running:
+
+    playwright install ffmpeg
+    python scripts/record_demo.py --channel msedge
+
+This drives the page in a real browser and writes `docs/demo.webm`. Leave out `--channel`
+to use Playwright's own Chromium (`playwright install chromium` first). It makes three
+Gemini calls.
+
 ## Evaluation
 
     python -m app.evaluate
@@ -137,6 +169,7 @@ To use another model, set `GEMINI_MODEL` in `.env`.
 - Gemini sometimes leaves out the inline [n] markers even though it lists the sources.
 - 20 questions is a small test set, written by the same person who built the system. A perfect score shows the main paths work, not that every answer will be right.
 - Keyword checks can't judge reasoning. In one answer Gemini merged two of the four hajah/darurah preconditions into one clause and still passed.
-- The free tier allows 20 answers per model per day.
+- The free tier allows 20 answers per model per day. Some models also queue requests for minutes at busy times, so each Gemini call gives up after 60 seconds (`503` from the API).
+- The Docker image has not been built yet: Docker was not installed on the machine this was written on. Run the commands above to check it before relying on it.
 - The API has no login or rate limit. Run it on your own machine only; every question uses your Gemini quota.
 - This is a learning project, not legal, regulatory or Shariah advice.

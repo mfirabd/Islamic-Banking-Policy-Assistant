@@ -90,3 +90,12 @@ def test_daily_quota_is_429():
         response = client.post("/ask", json={"question": "How often?"})
     assert response.status_code == 429
     assert "quota" in response.json()["detail"]
+
+
+def test_gemini_timeout_is_503():
+    import httpx2
+
+    with client_for(FakeAnswerer(error=httpx2.ReadTimeout("slow"))) as client:
+        response = client.post("/ask", json={"question": "How often?"})
+    assert response.status_code == 503
+    assert "too long" in response.json()["detail"]
