@@ -1,19 +1,17 @@
 """Step 2: turn text into vectors, so similar meanings end up close together."""
 
-import time
-
 from google import genai
-from google.genai import errors, types
+from google.genai import types
 
 from app import config
+from app.gemini import make_client, with_retries
 
 BATCH_SIZE = 20
-MAX_ATTEMPTS = 5
 
 
 class Embedder:
     def __init__(self, client: genai.Client | None = None):
-        self.client = client or genai.Client(api_key=config.get_api_key())
+        self.client = client or make_client()
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         vectors = []
@@ -33,25 +31,13 @@ class Embedder:
         # list of strings into ONE vector, which would silently break search.
         contents = [types.Content(parts=[types.Part(text=t)]) for t in texts]
 
-        for attempt in range(1, MAX_ATTEMPTS + 1):
-            try:
-                result = self.client.models.embed_content(
-                    model=config.EMBEDDING_MODEL,
-                    contents=contents,
-                    config=types.EmbedContentConfig(
-                        output_dimensionality=config.EMBEDDING_SIZE
-                    ),
-                )
-                break
-            except errors.APIError as error:
-                # 429 = rate limit, 5xx = temporary server problem. Others are real errors.
-                retryable = error.code == 429 or error.code >= 500
-                if not retryable or attempt == MAX_ATTEMPTS:
-                    raise
-                wait = 15 * attempt
-                print(f"  Gemini returned {error.code}, waiting {wait}s...")
-                time.sleep(wait)
-
+        result = with_retries(
+            lambda: self.client.models.embed_content(
+                model=config.EMBEDDING_MODEL,
+                contents=contents,
+                config=types.EmbedContentConfig(output_dimensionality=config.EMBEDDING_SIZE),
+            )
+        )
         vectors = [e.values for e in result.embeddings]
         if len(vectors) != len(texts):
             raise RuntimeError(f"Sent {len(texts)} texts but received {len(vectors)} vectors")
